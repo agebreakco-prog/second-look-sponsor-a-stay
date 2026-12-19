@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Second Look</title>
+<meta name="description" content="Sponsor-a-Stay fundraising for pets that wait longest, with a free listing doctor for rescuers. Runs fully in the browser.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">SL</div>
+    <div>
+      <h1>Second Look</h1>
+      <p class="tag">Sponsor the pets that wait longest. Help rescuers shorten the wait.</p>
+    </div>
+  </div>
+  <div class="demo-pill" title="All payments in this demo are simulated. No real money moves.">Demo · simulated payments</div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" data-tab="board" class="on">Sponsor board</button>
+  <button role="tab" data-tab="doctor">Listing doctor</button>
+  <button role="tab" data-tab="batch">Shelter batch</button>
+  <button role="tab" data-tab="ledger">Safeguards &amp; ledger</button>
+  <button role="tab" data-tab="about">How it works &amp; costs</button>
+</nav>
+
+<main>
+  <!-- SPONSOR BOARD -->
+  <section id="tab-board" class="tab on">
+    <div class="intro">
+      <p>Every pet below has a <b>Sponsor-a-Stay goal</b>: the model's expected days until adoption × the shelter's daily care cost, plus any vet care still missing. Pets most likely to wait 100+ days come first. Your gift is <b>matched 1:1</b> for high-risk pets while the sponsor pool lasts.</p>
+      <div class="pool"><span>Matching pool</span><b id="pool-left">RM 0</b><small>left of <span id="pool-total"></span> · sponsor: "Demo Pet Food Co." (simulated)</small></div>
+    </div>
+    <div class="filters">
+      <label>Species <select id="f-type"><option value="">All</option><option value="1">Dogs</option><option value="2">Cats</option></select></label>
+      <label>Sort <select id="f-sort"><option value="risk">Longest expected wait</option><option value="gap">Least funded</option><option value="days">Shortest wait</option></select></label>
+      <span class="muted" id="board-count"></span>
+    </div>
+    <div id="board" class="grid"></div>
+  </section>
+
+  <!-- LISTING DOCTOR -->
+  <section id="tab-doctor" class="tab">
+    <div class="two">
+      <form id="pet-form" class="card form" autocomplete="off" onsubmit="return false">
+        <div class="row">
+          <label class="grow">Start from an example <select id="example"></select></label>
+          <button type="button" id="blank" class="ghost">Blank form</button>
+        </div>
+        <div class="row">
+          <label class="grow">Name <input name="Name" maxlength="60"></label>
+          <label>Species <select name="Type"><option value="1">Dog</option><option value="2">Cat</option></select></label>
+        </div>
+        <div class="row">
+          <label>Age (months) <input name="Age" type="number" min="0" max="255" value="3"></label>
+          <label>Gender <select name="Gender"><option value="1">Male</option><option value="2">Female</option><option value="3">Group (mixed)</option></select></label>
+          <label>Pets in listing <input name="Quantity" type="number" min="1" max="20" value="1"></label>
+        </div>
+        <div class="row">
+          <label class="grow">Breed <select name="Breed1"></select></label>
+          <label>Second breed <select name="Breed2"><option value="0">None</option></select></label>
+        </div>
+        <div class="row">
+          <label>Main colour <select name="Color1"></select></label>
+          <label>Size when grown <select name="MaturitySize"><option value="1">Small</option><option value="2" selected>Medium</option><option value="3">Large</option><option value="4">Extra large</option></select></label>
+          <label>Fur <select name="FurLength"><option value="1">Short</option><option value="2">Medium</option><option value="3">Long</option></select></label>
+        </div>
+        <div class="row">
+          <label>Vaccinated <select name="Vaccinated"><option value="1">Yes</option><option value="2">No</option><option value="3" selected>Not sure</option></select></label>
+          <label>Dewormed <select name="Dewormed"><option value="1">Yes</option><option value="2">No</option><option value="3" selected>Not sure</option></select></label>
+          <label>Sterilized <select name="Sterilized"><option value="1">Yes</option><option value="2">No</option><option value="3" selected>Not sure</option></select></label>
+        </div>
+        <div class="row">
+          <label>Health <select name="Health"><option value="1">Healthy</option><option value="2">Minor injury</option><option value="3">Serious injury</option></select></label>
+          <label>Adoption fee (RM) <input name="Fee" type="number" min="0" max="3000" value="0"></label>
+          <label>State <select name="State"></select></label>
+        </div>
+        <div class="row">
+          <label>Photos <input name="PhotoAmt" type="number" min="0" max="30" value="1"></label>
+          <label>Videos <input name="VideoAmt" type="number" min="0" max="10" value="0"></label>
+          <label>Your listings so far <input name="rescuer_count" type="number" min="1" max="1000" value="1"></label>
+        </div>
+        <label>Description <textarea name="Description" rows="6" maxlength="6000" placeholder="Personality, health, what home suits them..."></textarea></label>
+        <div id="form-warn" class="warn" hidden></div>
+      </form>
+
+      <div class="card result" aria-live="polite">
+        <div class="kpis">
+          <div><span>Expected wait</span><b id="r-days">-</b></div>
+          <div><span>Risk of 100+ days</span><b id="r-risk">-</b></div>
+          <div><span>Care cost of that wait</span><b id="r-cost">-</b></div>
+        </div>
+        <div class="dist" id="r-dist"></div>
+        <div class="legend"><span>same day</span><span>1-7 d</span><span>8-30 d</span><span>31-90 d</span><span>100+ d</span></div>
+        <h3>Fixes ranked by model-estimated days saved</h3>
+        <ol id="r-fixes" class="fixes"></ol>
+        <button type="button" id="apply-all" class="ghost">Apply all fixes</button>
+        <h3>Words in your description</h3>
+        <div class="words"><div><small>Linked with faster adoption</small><p id="w-fast"></p></div><div><small>Linked with slower adoption</small><p id="w-slow"></p></div></div>
+        <div class="publish">
+          <div><b>Sponsor-a-Stay goal</b> <span id="r-goal">-</span><br><small id="r-goal-break" class="muted"></small></div>
+          <button type="button" id="publish" class="primary">Add to sponsor board</button>
+        </div>
+        <p class="fine">Estimates come from 14,993 historical PetFinder.my listings (public 2019 starter data). They show associations, not guarantees. Only state care facts that are true.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- BATCH -->
+  <section id="tab-batch" class="tab">
+    <div class="card">
+      <p>Upload a CSV in the PetFinder.my listing format (columns like <code>Name, Type, Age, Breed1, ..., PhotoAmt, Description</code>). Each row is scored in your browser; nothing is uploaded anywhere. Missing columns fall back to safe defaults and are reported.</p>
+      <div class="row">
+        <input type="file" id="csv" accept=".csv,text/csv">
+        <button type="button" id="sample" class="ghost">Use sample CSV (30 listings)</button>
+        <button type="button" id="dl" class="ghost" disabled>Download results</button>
+      </div>
+      <div id="batch-msg" class="muted"></div>
+      <div class="tablewrap"><table id="batch-table"></table></div>
+    </div>
+  </section>
+
+  <!-- LEDGER -->
+  <section id="tab-ledger" class="tab">
+    <div class="two">
+      <div class="card">
+        <h3>Abuse safeguards (enforced at checkout)</h3>
+        <ul class="rules">
+          <li><b>Settled-only:</b> progress bars and matching move only on settled payments, never on pledges.</li>
+          <li><b>Rate limit:</b> max 3 checkouts per session per minute.</li>
+          <li><b>Honeypot + form timing:</b> hidden field filled, or form sent in under 1.5 s = blocked.</li>
+          <li><b>Duplicate guard:</b> same pet + same amount within 30 s = held.</li>
+          <li><b>Match cap:</b> matching capped at RM 100 per donor per day; held payments get no match.</li>
+          <li><b>Velocity check:</b> more than 8 gifts to one pet in 60 s pauses matching for that pet for review.</li>
+          <li><b>Goal cap:</b> money above a pet's goal goes to the shelter's general care fund, stated up front.</li>
+        </ul>
+        <button type="button" id="bot" class="ghost">Simulate a bot burst (25 fake checkouts)</button>
+        <div id="bot-msg" class="muted"></div>
+      </div>
+      <div class="card">
+        <h3>Ledger <small class="muted">(this browser, simulated)</small></h3>
+        <div class="kpis small">
+          <div><span>Settled</span><b id="l-settled">RM 0</b></div>
+          <div><span>Matched</span><b id="l-matched">RM 0</b></div>
+          <div><span>Blocked / held</span><b id="l-blocked">0</b></div>
+        </div>
+        <div class="tablewrap"><table id="ledger"></table></div>
+        <div class="row"><button type="button" id="ledger-csv" class="ghost">Export ledger CSV</button><button type="button" id="reset" class="ghost">Reset demo</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="tab-about" class="tab">
+    <div class="two">
+      <div class="card">
+        <h3>How money reaches the animals</h3>
+        <ol>
+          <li>A rescuer lists a pet. The <b>Listing doctor</b> scores it in the browser and suggests the fixes that cut the expected wait most.</li>
+          <li>The pet gets a <b>Sponsor-a-Stay</b> page: expected days × daily care cost + missing vet care. The model ranks the board so pets likely to wait 100+ days are seen first.</li>
+          <li>Donors give RM 10-50. Payments go through PetFinder.my's existing donation processor straight to the rescuer's or shelter's account (simulated here). A sponsor's matching pool doubles gifts to high-risk pets.</li>
+          <li>When the pet is adopted early, the rest of its goal moves to the same shelter's general care fund. Donors are told this before they pay.</li>
+        </ol>
+        <h3>Model card</h3>
+        <table class="kv" id="model-card"></table>
+      </div>
+      <div class="card">
+        <h3>Running cost per 1,000 active users / month</h3>
+        <table class="kv" id="cost"></table>
+        <h3>Assumptions you can change</h3>
+        <div class="row">
+          <label>Dog care RM/day <input id="c-dog" type="number" min="1" max="100" value="10"></label>
+          <label>Cat care RM/day <input id="c-cat" type="number" min="1" max="100" value="7"></label>
+        </div>
+        <div class="row">
+          <label>Vaccination RM <input id="c-vax" type="number" min="0" max="1000" value="70"></label>
+          <label>Deworming RM <input id="c-dew" type="number" min="0" max="1000" value="20"></label>
+          <label>Sterilization RM <input id="c-ster" type="number" min="0" max="2000" value="200"></label>
+        </div>
+        <p class="fine">Care costs are illustrative placeholders for a Malaysian shelter; each shelter sets its own. Payments, sponsors and donors in this demo are simulated. Pet profiles and the sample CSV are synthetic (generated), because the competition data may not be redistributed; the model was trained on the PetFinder.my Adoption Prediction starter data and only its derived weights ship here. Nothing is fetched from the live PetFinder.my site.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="modal" class="modal" hidden>
+  <form class="card dialog" id="pay-form" onsubmit="return false">
+    <h3 id="pay-title">Sponsor</h3>
+    <p id="pay-sub" class="muted"></p>
+    <div class="amounts" id="amounts"></div>
+    <label>Display name (optional) <input id="pay-name" maxlength="40" placeholder="Anonymous"></label>
+    <label class="hp" aria-hidden="true">Website <input id="pay-hp" tabindex="-1" autocomplete="off"></label>
+    <p class="fine">Sandbox checkout: no card is asked for and no money moves.</p>
+    <div class="row end"><button type="button" id="pay-cancel" class="ghost">Cancel</button><button type="button" id="pay-ok" class="primary">Pay (simulated)</button></div>
+    <div id="pay-msg" class="muted"></div>
+  </form>
+</div>
+
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
