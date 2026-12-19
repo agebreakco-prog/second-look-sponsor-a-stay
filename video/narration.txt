@@ -1,0 +1,13 @@
+Shelters pay for every day a pet waits. In PetFinder dot my's data, more than a quarter of listed pets were still waiting after one hundred days. Second Look turns that wait into a clear, fundable goal, and it runs entirely in your browser.
+
+This is the sponsor board. For every pet, a model trained on fifteen thousand PetFinder listings predicts how long it will wait. The goal is simple: expected days, times the shelter's daily care cost, plus any vet care still missing. Pets most likely to wait over a hundred days come first.
+
+A donor picks a pet and gives twenty five ringgit. This checkout is a sandbox, so no money moves. For high risk pets a sponsor matches the gift, so the progress bar moves by fifty.
+
+Rescuers get the listing doctor for free. Here is a brand new cat, typed in now. The model scores it instantly: about ninety days expected, and a two in three chance of waiting over a hundred days. It ranks fixes by estimated days saved, and labels the evidence honestly. Adding photos is backed by the data, because the same rescuer's listings with a photo waited about eleven days less. Other fixes are marked as model estimates. One click applies them, and one more puts the pet on the sponsor board.
+
+Shelters with many animals can upload a spreadsheet. Thirty listings are scored in a few milliseconds, ranked by risk, with the top fix and goal for each.
+
+Fundraising attracts abuse, so checkout has guards: rate limits, a honeypot field, a minimum form time, duplicate holds, match caps and velocity checks. Here, a burst of twenty five fake payments is fully blocked.
+
+The model is validated with cross validation grouped by rescuer, and its expected days are calibrated. It ships as a two hundred kilobyte file, so hosting is free and inference costs nothing. The notebook and code are linked below. Thank you.
