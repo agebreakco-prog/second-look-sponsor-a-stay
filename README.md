@@ -3,7 +3,9 @@
 Entry for the Kaggle hackathon **PetFinder.my - AI Fur Good**.
 
 **Live demo:** https://agebreakco-prog.github.io/second-look-sponsor-a-stay/demo/
-**Demo video:** https://agebreakco-prog.github.io/second-look-sponsor-a-stay/video/second-look-demo.mp4
+**Demo video (YouTube, 2:22):** https://youtu.be/TmRUZFx8Vy0 (mp4 backup: https://agebreakco-prog.github.io/second-look-sponsor-a-stay/video/second-look-demo.mp4)
+
+**Authorship:** created by AI (Claude) at Mick Paja's direction.
 
 Second Look turns the expected wait of a shelter pet into a clear, fundable goal:
 
@@ -25,6 +27,7 @@ Everything runs **in the visitor's browser**: the model is a 226 kB JSON file (g
 | `test_parity.js` | `node test_parity.js` checks the JavaScript scorer against Python predictions (needs `parity_fixtures.json` from `train_export.py`) |
 | `baseline.py`, `improve_v2.py` | Research baselines (OOF QWK 0.386 / 0.394) |
 | `video/` | Demo video, script and narration text |
+| `results/notebook_run_2026-12-23.log` | Full output of the latest end-to-end run (all metrics quoted in the writeup) + JS parity test |
 
 ## Data
 
@@ -45,7 +48,7 @@ Or run the notebook on Kaggle with the competition data attached.
 
 ## Results (5-fold GroupKFold by RescuerID)
 
-Deployed model: OOF QWK 0.384, AUC (not adopted after 100 days) 0.756; expected days calibrated by score decile; top 20% risk holds 40% of never-adopted pets. JS/Python parity: max difference < 0.0001.
+Deployed model: OOF QWK 0.384, AUC (not adopted after 100 days) 0.756; expected days calibrated by score decile; top 20% risk holds 40% of never-adopted pets. JS/Python parity: max difference 0.00008 on 200 listings. Full log: `results/notebook_run_2026-12-23.log`.
 
 ## Licence
 
