@@ -1,0 +1,77 @@
+# Second Look - verification run 2026-12-23 (created by AI (Claude) at Mick Paja's direction)
+# 1) notebook/second-look-model.ipynb exported as a script, run on CPU (Python, scikit-learn), competition train.csv; wall time 1m09s
+# 2) node test_parity.js (JS scorer vs Python, 200 listings)
+# 3) live demo in Chrome: sample CSV 30 listings scored in 19 ms; bot burst 25/25 blocked; 0 console errors
+
+notebook.py:60: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  X["care_known"] = (df[["Vaccinated", "Dewormed", "Sterilized"]] == 1).sum(1)
+notebook.py:61: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  X["care_unsure"] = (df[["Vaccinated", "Dewormed", "Sterilized"]] == 3).sum(1)
+../data_raw/train.csv (14993, 25)
+AdoptionSpeed
+0     410
+1    3090
+2    4037
+3    3259
+4    4197
+Name: count, dtype: int64
+32 features: ['Type', 'Age', 'Breed1', 'Breed2', 'Gender', 'Color1', 'Color2', 'Color3', 'MaturitySize', 'FurLength', 'Vaccinated', 'Dewormed', 'Sterilized', 'Health', 'Quantity', 'Fee', 'State', 'VideoAmt', 'PhotoAmt', 'desc_len', 'desc_words', 'name_missing', 'pure_breed', 'fee_per_pet', 'photo_per_pet', 'rescuer_count', 'breed1_freq', 'state_freq', 'care_known', 'care_unsure', 'n_excl', 'upper_ratio']
+fold 0 done in 6s
+fold 1 done in 13s
+fold 2 done in 19s
+fold 3 done in 26s
+fold 4 done in 32s
+full model, nested thresholds QWK: 0.3764
+              model     qwk    rmse  auc_100d
+0  predict the mean  0.0000  1.1772    0.5000
+1              full  0.3837  1.0803    0.7555
+2           no_text  0.3762  1.0816    0.7546
+3        no_rescuer  0.3768  1.0829    0.7457
+4         text_only  0.1838  1.1667    0.6164
+5            linear  0.2869  1.1244    0.6787
+MAE days: 36.4 vs constant-mean baseline 41.0
+Top-20% risk pets hold 40.4% of all never-adopted pets (their 100+ day rate 56.1% vs base 28.0%)
+        pred_days  actual_days  not_adopted
+decile                                     
+0           26.96        26.73         0.07
+1           32.03        34.41         0.11
+2           35.46        33.00         0.11
+3           40.49        43.43         0.18
+4           45.27        44.92         0.20
+5           51.84        50.15         0.24
+6           61.33        63.20         0.37
+7           68.50        67.92         0.42
+8           75.89        75.07         0.49
+9           89.17        89.26         0.64
+confusion (rows = true class, cols = predicted):
+[[  28  139  107   83   53]
+ [ 126 1224  989  470  281]
+ [  81 1242 1309  776  629]
+ [  48  776 1056  722  657]
+ [  17  355  743 1086 1996]]
+                   segment      n    qwk
+0                     dogs   8132  0.380
+1                     cats   6861  0.368
+2  single-listing rescuers   3783  0.357
+3            2-20 listings   6851  0.375
+4       big shelters (>20)   4359  0.340
+5                 no photo    341  0.266
+6                has photo  14652  0.380
+7   group listings (qty>1)   3428  0.394
+          fix                     matched on  groups  days diff (with - without)  95% CI +-
+0   has_photo                   same rescuer      97                       -10.7        8.4
+1   has_photo  same rescuer+species+age band      80                        -8.2        9.6
+2     photos5                   same rescuer     789                         2.8        3.0
+3     photos5  same rescuer+species+age band     797                         3.0        2.8
+4   desc_long                   same rescuer     705                         2.8        3.2
+5   desc_long  same rescuer+species+age band     703                         1.9        3.1
+6       named                   same rescuer     280                         5.9        5.3
+7       named  same rescuer+species+age band     206                        -4.1        5.4
+8        free                   same rescuer     361                        -1.1        4.9
+9        free  same rescuer+species+age band     350                        -2.2        4.9
+10      video                   same rescuer     194                         1.9        5.8
+11      video  same rescuer+species+age band     194                         3.9        5.3
+126 trees; 226 kB
+
+$ node test_parity.js
+{"n":200,"max_abs_diff_text":0.00001,"max_abs_diff_score":0.00008,"ms_per_prediction":0.076}
